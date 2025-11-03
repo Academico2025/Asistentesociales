@@ -484,12 +484,24 @@
             div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        function speak(text) {
-            if (currentUtterance) currentUtterance.onend = null;
-            currentUtterance = new SpeechSynthesisUtterance(text);
-            currentUtterance.lang = 'es-CO';
-            currentUtterance.rate = 0.9;
-            speechSynthesis.speak(currentUtterance);
+       function cleanForTTS(text) {
+    // 1. quitar emojis (bloques comunes)
+    text = text.replace(/[\u{1F300}-\u{1FAD6}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, "");
+    // 2. quitar símbolos que no quieres que lea
+    text = text.replace(/[#_\-\*•]/g, " ");
+    // 3. limpiar espacios repetidos
+    text = text.replace(/\s+/g, " ").trim();
+    return text;
+}
+
+function speak(text) {
+    const cleanText = cleanForTTS(text);
+    if (currentUtterance) currentUtterance.onend = null;
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    utter.lang = 'es-CO';
+    utter.rate = 0.9;
+    speechSynthesis.speak(utter);
+    currentUtterance = utter;
         }
 
         function stopSpeaking() {
